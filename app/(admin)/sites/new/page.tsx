@@ -12,7 +12,7 @@ export default function NewSitePage() {
         <div>
           <h1 className="text-2xl font-semibold">New site</h1>
           <p className="text-sm text-muted-foreground">
-            Add a tenant. ResumeTailorApp is tenant #1 — use{" "}
+            Add a tenant. e.g ResumeTailorApp is tenant #1 — use{" "}
             <code className="rounded bg-muted px-1 py-0.5 text-xs">
               resumetailorapp.com
             </code>

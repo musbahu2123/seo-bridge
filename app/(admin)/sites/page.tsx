@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { RefreshStyleButton } from "@/components/RefreshStyleButton";
+import { GscCell } from "@/components/GscCell";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,12 @@ type SiteRow = {
   active: boolean;
 };
 
-export default async function SitesPage() {
+export default async function SitesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauth?: string }>;
+}) {
+  const sp = await searchParams;
   await dbConnect();
   const raw = await Site.find({}).sort({ createdAt: -1 }).lean();
 
@@ -44,9 +50,7 @@ export default async function SitesPage() {
         isActive: true,
       }).lean()
     : [];
-  const profileBySiteId = new Map(
-    profiles.map((p) => [String(p.site), p]),
-  );
+  const profileBySiteId = new Map(profiles.map((p) => [String(p.site), p]));
 
   const sites = (raw as unknown as SiteRow[]).map((s) => {
     const profile = profileBySiteId.get(String(s._id));
@@ -75,6 +79,20 @@ export default async function SitesPage() {
           <Link href="/sites/new">New site</Link>
         </Button>
       </div>
+
+      {sp.oauth && (
+        <div
+          className={
+            sp.oauth === "ok"
+              ? "rounded border border-green-500/40 bg-green-50 p-3 text-sm text-green-900"
+              : "rounded border border-red-500/40 bg-red-50 p-3 text-sm text-red-900"
+          }
+        >
+          {sp.oauth === "ok"
+            ? "Google Search Console connected successfully."
+            : `OAuth failed: ${decodeURIComponent(sp.oauth)}`}
+        </div>
+      )}
 
       <Card>
         <CardHeader>
@@ -118,11 +136,11 @@ export default async function SitesPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      {s.hasGscToken ? (
-                        <Badge variant="secondary">Connected</Badge>
-                      ) : (
-                        <Badge variant="outline">Not connected</Badge>
-                      )}
+                      <GscCell
+                        siteId={s._id}
+                        gscSiteUrl={s.gscSiteUrl ?? ""}
+                        hasToken={s.hasGscToken}
+                      />
                     </TableCell>
                     <TableCell>
                       {s.hasPublishKey ? (
